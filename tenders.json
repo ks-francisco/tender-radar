@@ -1,0 +1,131 @@
+{
+ "generated": "2026-12-29T14:36:27.083379+00:00",
+ "sources": [
+  "TED"
+ ],
+ "tenders": [
+  {
+   "id": "TED-727129-2023",
+   "title": "Ireland – Education and training services – Dynamic Purchasing System for Training Services for Tech Northwest Skillnet, on behalf of Atlantic Technological University",
+   "buyer": "Tech North West Skillnet",
+   "city": "Letterkenny",
+   "country": "IE",
+   "cpv": [
+    "80000000",
+    "80531000",
+    "80531100",
+    "80533000",
+    "80510000"
+   ],
+   "value": 3000000.0,
+   "currency": "EUR",
+   "deadline": "2028-12-31",
+   "source": "TED",
+   "url": "https://ted.europa.eu/en/notice/-/detail/727129-2023",
+   "desc": "",
+   "first_seen": "2026-12-29"
+  },
+  {
+   "id": "TED-672930-2023",
+   "title": "Ireland – Financial management consultancy services – Dynamic Purchasing System (DPS) for Consultancy Services to Atlantic Technological University (ATU)",
+   "buyer": "Atlantic Technological University",
+   "city": "Letterkenny",
+   "country": "IE",
+   "cpv": [
+    "79412000",
+    "72224000",
+    "72220000",
+    "79341100",
+    "79411000"
+   ],
+   "value": 3000000.0,
+   "currency": "EUR",
+   "deadline": "2028-11-02",
+   "source": "TED",
+   "url": "https://ted.europa.eu/en/notice/-/detail/672930-2023",
+   "desc": "",
+   "first_seen": "2026-12-29"
+  },
+  {
+   "id": "TED-792454-2023",
+   "title": "Luxembourg – News-agency services – ESPON Call for expression of interest to establish a pool of editors to develop content",
+   "buyer": "ESPON EGTC",
+   "city": "Avenue John F Kennedy 11",
+   "country": "LU",
+   "cpv": [
+    "92400000",
+    "92400000"
+   ],
+   "value": null,
+   "currency": "EUR",
+   "deadline": "2028-09-29",
+   "source": "TED",
+   "url": "https://ted.europa.eu/en/notice/-/detail/792454-2023",
+   "desc": "",
+   "first_seen": "2026-12-29"
+  },
+  {
+   "id": "TED-666560-2023",
+   "title": "Ireland – Newspapers, journals, periodicals and magazines – DPS for the Provision of Library Databases and Online Resources for Technological Universities",
+   "buyer": "Education Procurement Service (EPS)",
+   "city": "Limerick",
+   "country": "IE",
+   "cpv": [
+    "22200000",
+    "22211100",
+    "72320000",
+    "22113000",
+    "92511000"
+   ],
+   "value": 14000000.0,
+   "currency": "EUR",
+   "deadline": "2028-08-30",
+   "source": "TED",
+   "url": "https://ted.europa.eu/en/notice/-/detail/666560-2023",
+   "desc": "",
+   "first_seen": "2026-12-29"
+  },
+  {
+   "id": "TED-138275-2024",
+   "title": "Ireland – Bespoke printed matter – Panel for the supply and delivery of student and staff journals/diaries",
+   "buyer": "Donegal Education and Training Board_368",
+   "city": "Letterkenny",
+   "country": "IE",
+   "cpv": [
+    "22458000",
+    "22110000",
+    "22000000",
+    "79810000",
+    "22211000"
+   ],
+   "value": 160000.0,
+   "currency": "EUR",
+   "deadline": "2028-04-03",
+   "source": "TED",
+   "url": "https://ted.europa.eu/en/notice/-/detail/138275-2024",
+   "desc": "",
+   "first_seen": "2026-12-29"
+  },
+  {
+   "id": "TED-85704-2024",
+   "title": "Ireland – Recreational, cultural and sporting services – Adventure Trip Panel",
+   "buyer": "Tipperary Education and Training Board_1284",
+   "city": "Nenagh",
+   "country": "IE",
+   "cpv": [
+    "92000000",
+    "92600000",
+    "55240000",
+    "55241000",
+    "79952100"
+   ],
+   "value": 400000.0,
+   "currency": "EUR",
+   "deadline": "2028-02-08",
+   "source": "TED",
+   "url": "https://ted.europa.eu/en/notice/-/detail/85704-2024",
+   "desc": "",
+   "first_seen": "2026-12-29"
+  }
+ ]
+}
