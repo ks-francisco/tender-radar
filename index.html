@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Tender Radar Europe</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#eceef1;--fg:#16171b;--mu:#6a6d78;--pn:#f8f9fa;--ln:#d0d3da;--ac:#d4452b;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#131417;--fg:#e8e9ee;--mu:#8b8d99;--pn:#1c1d22;--ln:#33343b;--ac:#ff6a4d}}
+:root[data-theme=dark]{--bg:#131417;--fg:#e8e9ee;--mu:#8b8d99;--pn:#1c1d22;--ln:#33343b;--ac:#ff6a4d}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:14px/1.4 'Inter Tight',system-ui,sans-serif}
+header,#f,#m{max-width:1300px;margin:auto;padding-left:16px;padding-right:16px}header{padding-top:16px;display:flex;flex-wrap:wrap;gap:8px 16px;align-items:baseline}
+h1{margin:0;font-size:22px;font-weight:700}.st{color:var(--mu);font-size:12px}.st b{color:var(--ac)}
+#f{display:flex;flex-wrap:wrap;gap:10px;padding-top:12px;padding-bottom:12px;align-items:end}
+#f label,details label{display:flex;flex-direction:column;gap:3px;font-size:12px;color:var(--mu)}
+input,select,textarea,button{font:inherit;color:var(--fg);background:var(--pn);border:1px solid var(--ln);border-radius:5px;padding:5px 7px}
+input[type=range]{padding:0;accent-color:var(--ac)}input[type=checkbox]{accent-color:var(--ac)}button{cursor:pointer}
+details{margin:0 16px 10px;max-width:1268px;margin-inline:auto;padding:0 16px}summary{cursor:pointer;font-weight:600}details label{margin-top:8px}textarea{width:100%;min-height:54px}
+#m{display:grid;grid-template-columns:minmax(260px,400px) 1fr;gap:16px;padding-bottom:24px}@media(max-width:760px){#m{grid-template-columns:1fr}}
+#map{background:var(--pn);border:1px solid var(--ln);border-radius:8px;padding:12px;position:sticky;top:8px;align-self:start}
+#tg{position:relative;width:100%;aspect-ratio:9/8}#tg button{position:absolute;width:11%;height:12%;padding:0;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:11px;line-height:1.1}
+#tg button.on{outline:2px solid var(--fg)}#tg b{font-size:13px}#tg i{position:absolute;top:3px;right:3px;width:7px;height:7px;border-radius:50%;background:var(--ac)}
+.lg{font-size:12px;color:var(--mu);margin:8px 0 0}
+#cnt{color:var(--mu);margin:0 0 8px}.it{background:var(--pn);border:1px solid var(--ln);border-radius:8px;padding:10px 12px;margin-bottom:8px;cursor:pointer}
+.it.new{border-left:4px solid var(--ac)}.it:hover,.it.on{border-color:var(--fg)}.it h3{margin:0 0 2px;font-size:15px;font-weight:600}.it p{margin:0;color:var(--mu)}
+.r{display:flex;flex-wrap:wrap;gap:6px 12px;margin-top:6px;align-items:center;font-size:12px}.b{border:1px solid var(--ln);border-radius:4px;padding:1px 6px}
+.nw{background:var(--ac);color:#fff;border-color:var(--ac);font-weight:600}.u{color:var(--ac);font-weight:600}
+.fit{width:70px;height:6px;background:var(--ln);border-radius:3px;overflow:hidden;display:inline-block;vertical-align:middle}.fit i{display:block;height:100%;background:var(--ac)}
+.d{margin-top:8px;padding-top:8px;border-top:1px solid var(--ln)}.d a{color:var(--fg)}
+</style></head><body>
+<header><h1>Tender Radar, Europe</h1><span class="st" id="st"></span><label class="st">Load tenders.json <input type="file" id="fl" accept=".json"></label></header>
+<div id="f">
+<label>Search<input id="q" placeholder="title, buyer, city"></label>
+<label>Source<select id="s"><option value="">All</option></select></label>
+<label>Min fit <b id="fv"></b><input id="mf" type="range" min="0" max="90" step="5" value="0"></label>
+<label>Max value <b id="pv"></b><input id="p" type="range" min="10000" max="500000" step="5000" value="500000"></label>
+<label>Deadline within <b id="dv"></b><input id="dl" type="range" min="5" max="90" step="1" value="90"></label>
+<label>Sort<select id="o"><option value="fit">Best fit</option><option value="new">Newest</option><option value="dl">Deadline</option><option value="pr">Value</option></select></label>
+<label style="flex-direction:row;align-items:center;gap:6px"><input id="nw" type="checkbox">Only new</label>
+</div>
+<details><summary>Studio profile (drives the fit score)</summary>
+<label>Keywords, comma separated (any language)<textarea id="k"></textarea></label>
+<label>Preferred CPV codes, comma separated<textarea id="cv"></textarea></label></details>
+<div id="m"><div id="map"><div id="tg"></div><p class="lg">Tiles show matching tenders per country. A dot means new entries. Click a tile to filter, click again to clear.</p></div><div><p id="cnt"></p><div id="l"></div></div></div>
+<script>
+const $=s=>document.querySelector(s),fmt=(n,c)=>n?n.toLocaleString('en-GB')+' '+(c||'EUR'):'value n/a',DAY=864e5;
+const TL={IS:[0,0],NO:[3,0],SE:[4,0],FI:[5,0],DK:[3,1],EE:[6,1],IE:[0,2],UK:[1,2],NL:[2,2],DE:[3,2],PL:[4,2],LV:[6,2],BE:[2,3],LU:[3,3],CZ:[4,3],SK:[5,3],LT:[6,3],FR:[1,4],CH:[2,4],AT:[3,4],HU:[4,4],RO:[5,4],PT:[0,5],ES:[1,5],IT:[2,5],SI:[3,5],HR:[4,5],RS:[5,5],BG:[6,5],GR:[5,6],TR:[7,5],MT:[2,7],CY:[7,7]};
+$('#k').value='design, identity, identidade, visual, graphic, gráfic, graphisme, editorial, publication, publicação, catalogue, catálogo, book, livro, brochure, poster, cartaz, signage, sinalética, wayfinding, exhibition, exposição, exposition, cultural, culture, museum, museu, theatre, teatro, festival, music, música, label, communication, comunicação, brand';
+$('#cv').value='79822500, 79810000, 79820000, 79970000, 79341000, 79342000, 79952000, 79950000, 92312000, 92000000, 22000000, 22462000';
+const SM=[['Visual identity and signage for a municipal museum','Câmara Municipal de Guimarães','Guimarães','PT','79822500',38000,14,'BASE',1],['Printing of cultural programme brochures','Gemeente Utrecht','Utrecht','NL','79810000',24500,21,'TED',0],['Poster and programme design for the municipal theatre','Teatro Municipal de Almada','Almada','PT','79822500',15800,10,'BASE',2],['Exhibition design for a temporary show','Musée de Nantes','Nantes','FR','79952000',62000,38,'TED',1],['Editorial design and print, quarterly city magazine','Stadt Leipzig','Leipzig','DE','79970000',41200,29,'TED',3],['Tourism campaign, creative concept','Visit Flanders','Brussels','BE','79341000',120000,45,'TED',0],['Wayfinding for a new library','Biblioteca Comunale di Bologna','Bologna','IT','79822500',29000,17,'TED',2],['Website and identity for a music festival','Kulturförderung Wien','Vienna','AT','72413000',33900,23,'TED',1],['Promotional items, university','Universidad de Salamanca','Salamanca','ES','22462000',18700,9,'TED',4],['Leaflets and route maps printing','Visit Bergen','Bergen','NO','79810000',12400,13,'TED',0],['Summer cultural programme production','Kunsthal Rotterdam','Rotterdam','NL','79952000',76000,41,'TED',2],['Anniversary book: design and printing','Kraków City Library','Kraków','PL','79822500',21300,31,'TED',1],['Identity and signage for a health unit','Region Skåne','Malmö','SE','79822500',27800,36,'TED',3],['Wayfinding and exhibition labels','National Gallery Prague','Prague','CZ','79822500',54000,50,'TED',1],['Graphic materials for cultural season','Dublin City Council','Dublin','IE','79822500',36500,12,'TED',0],['Software for document management','Ayuntamiento de Sevilla','Sevilla','ES','72000000',88000,27,'TED',2],['Building rehabilitation works','Primăria Cluj','Cluj','RO','45000000',450000,34,'TED',5],['Catalogue design for contemporary art museum','Ateneum Helsinki','Helsinki','FI','79822500',31000,26,'TED',0]];
+function sample(){const n=Date.now();return{sample:1,generated:new Date(n).toISOString(),tenders:SM.map((r,i)=>({id:'S'+i,title:r[0],buyer:r[1],city:r[2],country:r[3],cpv:[r[4]],value:r[5],currency:'EUR',deadline:new Date(n+r[6]*DAY).toISOString().slice(0,10),first_seen:new Date(n-r[8]*DAY).toISOString().slice(0,10),source:r[7],url:'',desc:''}))}}
+let D={tenders:[]},sel=null,open=null;
+function setD(d){D=d;$('#st').innerHTML=(d.sample?'<b>Sample data, not real notices.</b> ':'')+(d.generated?'Updated '+d.generated.slice(0,10)+'. ':'')+d.tenders.length+' tenders loaded.';
+$('#s').innerHTML='<option value="">All</option>'+[...new Set(d.tenders.map(t=>t.source))].map(s=>`<option>${s}</option>`).join('');view()}
+fetch('tenders.json',{cache:'no-store'}).then(r=>r.ok?r.json():Promise.reject()).then(setD).catch(()=>setD(sample()));
+$('#fl').onchange=e=>{const f=e.target.files[0];if(f)f.text().then(t=>setD(JSON.parse(t)))};
+const list=s=>s.toLowerCase().split(',').map(x=>x.trim()).filter(Boolean);
+function view(){const q=$('#q').value.toLowerCase(),s=$('#s').value,mf=+$('#mf').value,mp=+$('#p').value,md=+$('#dl').value,on=$('#nw').checked,kw=list($('#k').value),cv=list($('#cv').value),gen=D.generated?Date.parse(D.generated):Date.now();
+$('#fv').textContent=mf?mf+'%':'any';$('#pv').textContent=mp>=5e5?'any':fmt(mp);$('#dv').textContent=md>=90?'any':md+' days';
+const all=D.tenders.map(t=>{const x=(t.title+' '+t.buyer+' '+(t.desc||'')).toLowerCase(),m=kw.filter(k=>x.includes(k)),c=(t.cpv||[]).some(v=>cv.includes(v)),dl=Math.ceil((Date.parse(t.deadline)-Date.now())/DAY);
+return{...t,m,f:Math.min(100,(c?45:0)+m.length*14),dl,nw:gen-Date.parse(t.first_seen)<=4.5*DAY}}).filter(t=>t.dl>=0&&(!q||(t.title+t.buyer+t.city).toLowerCase().includes(q))&&(!s||t.source==s)&&t.f>=mf&&(mp>=5e5||!t.value||t.value<=mp)&&(md>=90||t.dl<=md)&&(!on||t.nw));
+const cnt={},nn={};all.forEach(t=>{cnt[t.country]=(cnt[t.country]||0)+1;if(t.nw)nn[t.country]=1});
+const mx=Math.max(1,...Object.values(cnt)),oth=Object.keys(cnt).filter(c=>!TL[c]);
+$('#tg').innerHTML=Object.entries(TL).map(([c,[x,y]])=>`<button class="${sel==c?'on':''}" data-c="${c}" style="left:${x*12.3}%;top:${y*12.3}%;background:color-mix(in srgb,var(--ac) ${(cnt[c]||0)/mx*55}%,var(--pn))"><b>${c}</b>${cnt[c]||''}${nn[c]?'<i></i>':''}</button>`).join('')+(oth.length?`<span class="lg" style="position:absolute;left:0;bottom:0">Other: ${oth.map(c=>c+' '+cnt[c]).join(', ')}</span>`:'');
+let r=all.filter(t=>!sel||t.country==sel);const o=$('#o').value;r.sort((a,b)=>o=='fit'?b.f-a.f||b.nw-a.nw:o=='new'?b.first_seen.localeCompare(a.first_seen)||b.f-a.f:o=='dl'?a.dl-b.dl:(b.value||0)-(a.value||0));
+$('#cnt').textContent=r.length+' of '+D.tenders.length+' tenders'+(sel?' in '+sel:'')+' · '+r.filter(t=>t.nw).length+' new';
+$('#l').innerHTML=r.map(t=>`<div class="it${t.nw?' new':''}${open==t.id?' on':''}" data-i="${t.id}"><h3>${t.title}</h3><p>${t.buyer} · ${t.city||''} ${t.country}</p><div class="r">${t.nw?'<span class="b nw">NEW</span>':''}<span class="b">${t.source}</span><span class="b">${(t.cpv||[])[0]||''}</span><b>${fmt(t.value,t.currency)}</b><span class="${t.dl<=14?'u':''}">Deadline ${t.deadline} (${t.dl} days)</span><span>Fit <span class="fit"><i style="width:${t.f}%"></i></span> ${t.f}%</span></div>${open==t.id?`<div class="d">${t.desc||''}${t.m.length?`<br><small>Matched: ${t.m.join(', ')}</small>`:''}${t.url?`<br><a href="${t.url}" target="_blank" rel="noopener">Open original notice</a>`:''}</div>`:''}</div>`).join('')||'<p>No tenders match these filters.</p>'}
+document.addEventListener('click',e=>{const b=e.target.closest('#tg [data-c]'),t=e.target.closest('.it');if(b){sel=sel==b.dataset.c?null:b.dataset.c;view()}else if(t&&!e.target.closest('a')){open=open==t.dataset.i?null:t.dataset.i;view()}});
+['q','s','mf','p','dl','o','nw','k','cv'].forEach(i=>$('#'+i).addEventListener('input',view));
+</script></body></html>
